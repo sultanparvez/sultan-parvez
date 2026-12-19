@@ -25,3 +25,11 @@ const html = fs.readFileSync('public/index.html', 'utf8')
   .replace('</head>', '<link rel="stylesheet" href="' + url(css) + '"></head>')
   .replace('</body>', '<script src="' + url(js) + '"></script></body>');
 fs.writeFileSync(out + '/index.html', html);
+
+
+for (const name of require('./src/pages.json')) {
+  const dir = out + '/' + name.toLowerCase();
+  fs.mkdirSync(dir, {recursive: true});
+  fs.writeFileSync(dir + '/index.html', html.replace(/<title>.*?<\/title>/,
+    '<title>' + name + ' | Sultan Parvez</title>'));
+}

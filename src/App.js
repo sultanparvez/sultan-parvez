@@ -4,16 +4,28 @@ import "./portfolio.css";
 
 const github = "https://github.com/sultanparvez";
 const linkedin = "https://www.linkedin.com/in/sultanparvez/";
-const sections = ["Research", "Projects", "Experience", "Education", "Writing", "Contact"];
-const paths = {
-  about: "about",
-  portfolios: "projects",
-  resume: "experience",
-  blogs: "writing",
-  contact: "contact",
-  research: "research",
-  lab: "lab",
-};
+const sections = ["Home", ...require("./pages.json")];
+const offline = location.protocol === "file:";
+function link(name) {
+  return offline
+    ? "#" + name.toLowerCase()
+    : name === "Home"
+      ? "/"
+      : "/" + name.toLowerCase() + "/";
+}
+function currentPage() {
+  const aliases = {
+    portfolios: "projects",
+    resume: "experience",
+    blogs: "writing",
+  };
+  const path = location.pathname.split("/")[1].toLowerCase();
+  const slug = offline || !path ? location.hash.slice(1).toLowerCase() : path;
+  return (
+    sections.find((name) => name.toLowerCase() === (aliases[slug] || slug)) ||
+    "Home"
+  );
+}
 
 // Clifford rotations keep this initial state on the six cardinal axes.
 const gates = {
@@ -227,6 +239,219 @@ const archive = [
     "UI-Automation-Robot-framework",
   ],
 ];
+function Home() {
+  return (
+    <div className="hero">
+      <div id="about">
+        <div className="mono location">Copenhagen, Denmark</div>
+        <h1>Sultan Parvez</h1>
+        <h2>
+          Quantum computing &amp;
+          <br />
+          software engineering
+        </h2>
+        <p>
+          I'm an MSc student in Quantum Information Science at the University of
+          Copenhagen. After four years in software quality engineering, I'm
+          exploring how to write and test programs that combine classical and
+          quantum computation.
+        </p>
+        <div className="actions">
+          <a className="primary" href={link("Research")}>
+            Explore my research →
+          </a>
+          <a href={cv}>View CV ↗︎</a>
+          <a href={github}>GitHub ↗︎</a>
+        </div>
+      </div>
+      <Qubit />
+    </div>
+  );
+}
+function Research() {
+  return (
+    <section id="research" className="block">
+      <h1>Research</h1>
+      <div>
+        <article>
+          <div className="mono">
+            Upcoming project · University of Copenhagen
+          </div>
+          <h2>Hybrid quantum programming</h2>
+          <p>
+            How should a program decide what to do after measuring a qubit? I
+            plan to explore this question by building a small interpreter in
+            Haskell that connects measurement outcomes to classical control
+            flow.
+          </p>
+        </article>
+        <article>
+          <div className="mono">
+            Upcoming MSc thesis · University of Copenhagen
+          </div>
+          <h2>
+            Semantic-Preserving Optimization of Hybrid Classical–Quantum
+            Programming
+          </h2>
+        </article>
+        <article>
+          <div className="mono">BSc thesis · BRAC University</div>
+          <h2>Reinforcement learning in finance</h2>
+          <p>
+            My team explored how a reinforcement learning agent could learn
+            trading decisions in a simulated stock market.
+          </p>
+        </article>
+      </div>
+    </section>
+  );
+}
+function Projects() {
+  return (
+    <section id="projects" className="block">
+      <h1>Projects</h1>
+      <div>
+        {courseProjects.map(({ course, title, description, detail, url }) => (
+          <article key={course}>
+            <div className="mono">{course}</div>
+            <h2>{url ? <a href={url}>{title} ↗︎</a> : title}</h2>
+            <p>{description}</p>
+            {detail && <p>{detail}</p>}
+          </article>
+        ))}
+        {work.map(([name, description, repo]) => (
+          <article key={repo}>
+            <h2>
+              <a href={github + "/" + repo}>{name} ↗︎</a>
+            </h2>
+            <p>{description}</p>
+          </article>
+        ))}
+        <details>
+          <summary>More projects</summary>
+          {archive.map(([category, name, repo]) => (
+            <p key={repo}>
+              <a href={github + "/" + repo}>{name} ↗︎</a> · {category}
+            </p>
+          ))}
+        </details>
+        <a href={github + "?tab=repositories"}>Browse all repositories ↗︎</a>
+      </div>
+    </section>
+  );
+}
+function Experience() {
+  return (
+    <section id="experience" className="block">
+      <h1>Experience</h1>
+      <div>
+        <article>
+          <div className="mono">Feb 2021 – Aug 2025 · Dhaka, Bangladesh</div>
+          <h2>Dynamic Solution Innovators (DSi)</h2>
+          <p>
+            As a software quality assurance engineer and QA coach, I built
+            automated UI and API tests, integrated them into CI/CD pipelines and
+            mentored colleagues in test design and automation. I worked with
+            Cypress, Selenium, Appium and Robot Framework.
+          </p>
+        </article>
+        <article>
+          <div className="mono">Oct 2024 – Aug 2025 · DSi client · Remote</div>
+          <h2>Black Duck · QA Automation Engineer</h2>
+          <p>
+            I developed and maintained end-to-end and API tests for enterprise
+            software. I worked with DevOps teams on pipeline integration.
+          </p>
+        </article>
+        <article>
+          <div className="mono">Aug 2023 – Sep 2024 · DSi client · Remote</div>
+          <h2>Synopsys · QA Automation Engineer</h2>
+          <p>
+            I expanded automated test coverage for compliance software,
+            identified defects and verified fixes across build, test and
+            deployment environments.
+          </p>
+        </article>
+        <a href={cv}>Full CV ↗︎</a>
+      </div>
+    </section>
+  );
+}
+function Education() {
+  return (
+    <section id="education" className="block">
+      <h1>Education</h1>
+      <div>
+        <article>
+          <div className="mono">
+            Sep 2025 – Present · University of Copenhagen
+          </div>
+          <h2>MSc in Quantum Information Science</h2>
+          <p>
+            Quantum algorithms, quantum information theory, functional
+            programming in Haskell and natural language processing.
+          </p>
+        </article>
+        <article>
+          <div className="mono">Jan 2016 – Oct 2020 · BRAC University</div>
+          <h2>BSc in Computer Science and Engineering</h2>
+        </article>
+      </div>
+    </section>
+  );
+}
+function Writing() {
+  return (
+    <section id="writing" className="block">
+      <h1>Writing</h1>
+      <div>
+        <article>
+          <h2>
+            <a href="https://dev.to/sultanparvez/getting-started-with-cypress-4p05">
+              Getting started with Cypress ↗︎
+            </a>
+          </h2>
+        </article>
+        <article>
+          <h2>
+            <a href="https://dev.to/sultanparvez/selector-strategies-3bce">
+              Selector strategies ↗︎
+            </a>
+          </h2>
+        </article>
+      </div>
+    </section>
+  );
+}
+function Contact() {
+  return (
+    <section id="contact" className="block">
+      <h1>Contact</h1>
+      <div>
+        <h2>
+          <a href="mailto:sultanparvez77.sp@gmail.com">
+            sultanparvez77.sp@gmail.com
+          </a>
+        </h2>
+        <div className="actions">
+          <a href={linkedin}>LinkedIn ↗︎</a>
+          <a href={github}>GitHub ↗︎</a>
+          <a href={cv}>View CV ↗︎</a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const pages = {
+  Home,
+  Research,
+  Projects,
+  Experience,
+  Education,
+  Writing,
+  Contact,
+};
 function App() {
   const [dark, toggle] = useState(() => {
     try {
@@ -244,22 +469,61 @@ function App() {
       /* Storage is optional. */
     }
   }, [dark]);
+  const [page, setPage] = useState(currentPage);
+  const Page = pages[page];
+  const index = sections.indexOf(page);
+  const previous = sections[index - 1];
+  const next = sections[index + 1] || "Home";
   useEffect(() => {
-    const target =
-      window.location.hash.slice(1) ||
-      paths[window.location.pathname.split("/")[1]];
-    if (target) document.getElementById(target)?.scrollIntoView();
+    function navigate() {
+      const target = currentPage();
+      if (
+        !offline &&
+        location.pathname.replace(/\/$/, "") !== link(target).replace(/\/$/, "") &&
+        (target !== "Home" || location.pathname !== "/")
+      ) {
+        location.replace(
+          link(target) +
+            location.search +
+            (location.pathname.startsWith("/lab") ? "#lab" : ""),
+        );
+        return;
+      }
+      setPage(target);
+      menu(false);
+      if (location.hash === "#lab")
+        document.getElementById("lab")?.scrollIntoView();
+      else if (offline) window.scrollTo(0, 0);
+    }
+    navigate();
+    window.addEventListener("hashchange", navigate);
+    return () => window.removeEventListener("hashchange", navigate);
   }, []);
+  useEffect(() => {
+    document.title =
+      page === "Home"
+        ? "Sultan Parvez | Quantum Computing & Software Engineering"
+        : page + " | Sultan Parvez";
+  }, [page]);
   return (
     <>
       <header id="top">
-        <a href="#top" className="brand" aria-label="Sultan Parvez home">
+        <a
+          href={link("Home")}
+          className="brand"
+          aria-label="Sultan Parvez home"
+        >
           <i />
           SP
         </a>
         <nav className={open ? "show" : ""}>
           {sections.map((s) => (
-            <a key={s} onClick={() => menu(false)} href={"#" + s.toLowerCase()}>
+            <a
+              key={s}
+              onClick={() => menu(false)}
+              href={link(s)}
+              aria-current={page === s ? "page" : undefined}
+            >
               {s}
             </a>
           ))}
@@ -281,178 +545,14 @@ function App() {
         </button>
       </header>
       <main>
-        <div className="hero">
-          <div id="about">
-            <div className="mono location">Copenhagen, Denmark</div>
-            <h1>Sultan Parvez</h1>
-            <h2>
-              Quantum computing &amp;
-              <br />
-              software engineering
-            </h2>
-            <p>
-              I'm an MSc student in Quantum Information Science at the
-              University of Copenhagen. After four years in software quality
-              engineering, I'm exploring how to write and test programs that
-              combine classical and quantum computation.
-            </p>
-            <div className="actions">
-              <a className="primary" href="#research">
-                Explore my work ↓
-              </a>
-              <a href={cv}>View CV ↗︎</a>
-              <a href={github}>GitHub ↗︎</a>
-            </div>
-          </div>
-          <Qubit />
-        </div>
-        <section id="research" className="block">
-          <h2>Research</h2>
-          <div>
-            <article>
-              <div className="mono">
-                Upcoming project · University of Copenhagen
-              </div>
-              <h3>Hybrid quantum programming</h3>
-              <p>
-                How should a program decide what to do after measuring a qubit?
-                I plan to explore this question by building a small interpreter
-                in Haskell that connects measurement outcomes to classical
-                control flow.
-              </p>
-            </article>
-            <article>
-              <div className="mono">Upcoming MSc thesis · University of Copenhagen</div>
-              <h3>Semantic-Preserving Optimization of Hybrid Classical–Quantum Programming</h3>
-            </article>
-            <article>
-              <div className="mono">BSc thesis · BRAC University</div>
-              <h3>Reinforcement learning in finance</h3>
-              <p>
-                My team explored how a reinforcement learning agent could learn
-                trading decisions in a simulated stock market.
-              </p>
-            </article>
-          </div>
-        </section>
-        <section id="projects" className="block">
-          <h2>Projects</h2>
-          <div>
-            {courseProjects.map(({ course, title, description, detail, url }) => (
-              <article key={course}>
-                <div className="mono">{course}</div>
-                <h3>{url ? <a href={url}>{title} ↗︎</a> : title}</h3>
-                <p>{description}</p>
-                {detail && <p>{detail}</p>}
-              </article>
-            ))}
-            {work.map(([name, description, repo]) => (
-              <article key={repo}>
-                <h3>
-                  <a href={github + "/" + repo}>{name} ↗︎</a>
-                </h3>
-                <p>{description}</p>
-              </article>
-            ))}
-            <details>
-              <summary>More projects</summary>
-              {archive.map(([category, name, repo]) => (
-                <p key={repo}>
-                  <a href={github + "/" + repo}>{name} ↗︎</a> · {category}
-                </p>
-              ))}
-            </details>
-            <a href={github + "?tab=repositories"}>Browse all repositories ↗︎</a>
-          </div>
-        </section>
-        <section id="experience" className="block">
-          <h2>Experience</h2>
-          <div>
-            <article>
-              <div className="mono">Feb 2021 – Aug 2025 · Dhaka, Bangladesh</div>
-              <h3>Dynamic Solution Innovators (DSi)</h3>
-              <p>
-                As a software quality assurance engineer and QA coach, I built
-                automated UI and API tests, integrated them into CI/CD pipelines
-                and mentored colleagues in test design and automation. I worked with
-                Cypress, Selenium, Appium and Robot Framework.
-              </p>
-            </article>
-            <article>
-              <div className="mono">Oct 2024 – Aug 2025 · DSi client · Remote</div>
-              <h3>Black Duck · QA Automation Engineer</h3>
-              <p>
-                I developed and maintained end-to-end
-                and API tests for enterprise software. I worked with DevOps teams
-                on pipeline integration.
-              </p>
-            </article>
-            <article>
-              <div className="mono">Aug 2023 – Sep 2024 · DSi client · Remote</div>
-              <h3>Synopsys · QA Automation Engineer</h3>
-              <p>
-                I expanded automated test coverage
-                for compliance software, identified defects and verified fixes
-                across build, test and deployment environments.
-              </p>
-            </article>
-            <a href={cv}>Full CV ↗︎</a>
-          </div>
-        </section>
-        <section id="education" className="block">
-          <h2>Education</h2>
-          <div>
-            <article>
-              <div className="mono">
-                Sep 2025 – Present · University of Copenhagen
-              </div>
-              <h3>MSc in Quantum Information Science</h3>
-              <p>
-                Quantum algorithms, quantum information theory, functional
-                programming in Haskell and natural language processing.
-              </p>
-            </article>
-            <article>
-              <div className="mono">Jan 2016 – Oct 2020 · BRAC University</div>
-              <h3>BSc in Computer Science and Engineering</h3>
-            </article>
-          </div>
-        </section>
-        <section id="writing" className="block">
-          <h2>Writing</h2>
-          <div>
-            <article>
-              <h3>
-                <a href="https://dev.to/sultanparvez/getting-started-with-cypress-4p05">
-                  Getting started with Cypress ↗︎
-                </a>
-              </h3>
-            </article>
-            <article>
-              <h3>
-                <a href="https://dev.to/sultanparvez/selector-strategies-3bce">
-                  Selector strategies ↗︎
-                </a>
-              </h3>
-            </article>
-          </div>
-        </section>
+        <Page key={page} />
       </main>
-      <footer id="contact" className="block">
-        <h2>Contact</h2>
-        <div>
-          <h3>
-            <a href="mailto:sultanparvez77.sp@gmail.com">
-              sultanparvez77.sp@gmail.com
-            </a>
-          </h3>
-          <div className="actions">
-            <a href={linkedin}>LinkedIn ↗︎</a>
-            <a href={github}>GitHub ↗︎</a>
-            <a href="#top">Back to top ↑</a>
-          </div>
-        </div>
-      </footer>
+      {previous && (
+        <footer className="pager">
+          <a href={link(previous)}>← {previous}</a>
+          <a href={link(next)}>{next} →</a>
+        </footer>
+      )}
     </>
   );
 }
