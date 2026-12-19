@@ -4,7 +4,7 @@ import "./portfolio.css";
 
 const github = "https://github.com/sultanparvez";
 const linkedin = "https://www.linkedin.com/in/sultanparvez/";
-const sections = ["Research", "Projects", "Experience", "Writing", "Contact"];
+const sections = ["Research", "Projects", "Experience", "Education", "Writing", "Contact"];
 const paths = {
   about: "about",
   portfolios: "projects",
@@ -153,6 +153,30 @@ function Qubit() {
   );
 }
 
+const courseProjects = [
+  {
+    course: "ATPL · University of Copenhagen",
+    title: "HZX: Quantum circuit optimization with ZX-calculus",
+    description:
+      "Our team extended the HQC framework in Haskell with HZX, a prototype that converts Clifford circuits into ZX diagrams, simplifies them using a small set of rewrite rules and extracts equivalent circuits.",
+    url: "https://github.com/jens270996/atpl25-pub",
+  },
+  {
+    detail:
+      "To guide each agent’s search, our heuristic combines estimated walking distances with the number of pushes or pulls needed to move boxes to their goals. It computes box distances by running breadth-first search backwards from each goal. When each box has a unique matching goal, dynamic programming compares delivery orders to estimate the least remaining cost.",
+    course: "AI & MAS · Technical University of Denmark",
+    title: "Multi-agent planning with conflict-based search",
+    description:
+      "The teaching team provided the server, the Hospital domain and the starter code. I developed most of our team’s extensions to the Python search client, which uses conflict-based search to coordinate agents.",
+  },
+  {
+    course: "NLP · University of Copenhagen",
+    title: "Reliable multilingual question answering",
+    description:
+      "Our team studied how models answer Arabic, Korean and Telugu questions using English passages. I implemented an XLM-R token classifier to extract answers and tested it with the questions removed. In that validation run, answer-token micro-F1 fell from 41.44 to 4.14.",
+  },
+];
+
 const work = [
   [
     "Accident prevention model",
@@ -298,6 +322,10 @@ function App() {
               </p>
             </article>
             <article>
+              <div className="mono">Upcoming MSc thesis · University of Copenhagen</div>
+              <h3>Semantic-Preserving Optimization of Hybrid Classical–Quantum Programming</h3>
+            </article>
+            <article>
               <div className="mono">BSc thesis · BRAC University</div>
               <h3>Reinforcement learning in finance</h3>
               <p>
@@ -310,6 +338,14 @@ function App() {
         <section id="projects" className="block">
           <h2>Projects</h2>
           <div>
+            {courseProjects.map(({ course, title, description, detail, url }) => (
+              <article key={course}>
+                <div className="mono">{course}</div>
+                <h3>{url ? <a href={url}>{title} ↗︎</a> : title}</h3>
+                <p>{description}</p>
+                {detail && <p>{detail}</p>}
+              </article>
+            ))}
             {work.map(([name, description, repo]) => (
               <article key={repo}>
                 <h3>
@@ -333,6 +369,40 @@ function App() {
           <h2>Experience</h2>
           <div>
             <article>
+              <div className="mono">Feb 2021 – Aug 2025 · Dhaka, Bangladesh</div>
+              <h3>Dynamic Solution Innovators (DSi)</h3>
+              <p>
+                As a software quality assurance engineer and QA coach, I built
+                automated UI and API tests, integrated them into CI/CD pipelines
+                and mentored colleagues in test design and automation. I worked with
+                Cypress, Selenium, Appium and Robot Framework.
+              </p>
+            </article>
+            <article>
+              <div className="mono">Oct 2024 – Aug 2025 · DSi client · Remote</div>
+              <h3>Black Duck · QA Automation Engineer</h3>
+              <p>
+                I developed and maintained end-to-end
+                and API tests for enterprise software. I worked with DevOps teams
+                on pipeline integration.
+              </p>
+            </article>
+            <article>
+              <div className="mono">Aug 2023 – Sep 2024 · DSi client · Remote</div>
+              <h3>Synopsys · QA Automation Engineer</h3>
+              <p>
+                I expanded automated test coverage
+                for compliance software, identified defects and verified fixes
+                across build, test and deployment environments.
+              </p>
+            </article>
+            <a href={cv}>Full CV ↗︎</a>
+          </div>
+        </section>
+        <section id="education" className="block">
+          <h2>Education</h2>
+          <div>
+            <article>
               <div className="mono">
                 Sep 2025 – Present · University of Copenhagen
               </div>
@@ -343,21 +413,9 @@ function App() {
               </p>
             </article>
             <article>
-              <div className="mono">
-                Feb 2021 – Aug 2025 · Dynamic Solution Innovators
-              </div>
-              <h3>QA automation engineer and QA coach</h3>
-              <p>
-                I built UI and API tests, integrated them into CI/CD pipelines
-                and mentored colleagues in test design and automation. My tools
-                included Cypress, Selenium, Appium and Robot Framework.
-              </p>
-            </article>
-            <article>
               <div className="mono">Jan 2016 – Oct 2020 · BRAC University</div>
               <h3>BSc in Computer Science and Engineering</h3>
             </article>
-            <a href={cv}>Full CV ↗︎</a>
           </div>
         </section>
         <section id="writing" className="block">
