@@ -1,124 +1,401 @@
-import './App.scss'
-import { useState } from "react";
-import { useEffect } from "react";
-import Sidebar from "./Components/Sidebar";
-import styled from 'styled-components';
-import HomePage from "./Pages/HomePage";
-import AboutPage from './Pages/AboutPage';
-import ResumePage from './Pages/ResumePage';
-import PortfoliosPage from './Pages/PortfoliosPage';
-import BlogsPage from './Pages/BlogsPage';
-import ContactPage from './Pages/ContactPage';
-import Brightness4Icon from '@mui/icons-material/Brightness4';
-import MenuIcon from '@mui/icons-material/Menu';
-import { Route, Switch as Switching } from "react-router";
-import Switch from '@mui/material/Switch'
-import { IconButton } from "@mui/material";
+import React, { useEffect, useState } from "react";
+import cv from "./assets/MD_Sultan_Parvez.pdf";
+import "./portfolio.css";
 
+const github = "https://github.com/sultanparvez";
+const linkedin = "https://www.linkedin.com/in/sultanparvez/";
+const sections = ["Research", "Projects", "Experience", "Writing", "Contact"];
+const paths = {
+  about: "about",
+  portfolios: "projects",
+  resume: "experience",
+  blogs: "writing",
+  contact: "contact",
+  research: "research",
+  lab: "lab",
+};
 
-const App = () => {
-  const [theme, setTheme] = useState('dark-theme');
-  const [checked, setChecked] = useState(false);
-  const [navToggle, setNavToggle] = useState(false);
-
-  useEffect(() => {
-    document.documentElement.className = theme;
-  }, [theme]);
-
-  const themeToggler = () => {
-    if (theme === 'light-theme') {
-      setTheme('dark-theme');
-      setChecked(false);
-    } else {
-      setTheme('light-theme');
-      setChecked(true);
-    }
+// Clifford rotations keep this initial state on the six cardinal axes.
+const gates = {
+  H: ([x, y, z]) => [z, -y, x],
+  X: ([x, y, z]) => [x, -y, -z],
+  Y: ([x, y, z]) => [-x, y, -z],
+  Z: ([x, y, z]) => [-x, -y, z],
+  S: ([x, y, z]) => [-y, x, z],
+};
+const hints = {
+  H: "Hadamard",
+  X: "Pauli X",
+  Y: "Pauli Y",
+  Z: "Pauli Z",
+  S: "Phase",
+};
+function Qubit() {
+  const [v, setV] = useState([1, 0, 0]);
+  const [note, setNote] = useState("Try H to turn |+⟩ into |0⟩.");
+  const [x, y, z] = v;
+  const state = z
+    ? z > 0
+      ? "0"
+      : "1"
+    : x
+      ? x > 0
+        ? "+"
+        : "−"
+      : y > 0
+        ? "+i"
+        : "−i";
+  const p = (1 + z) / 2;
+  const u = 121 * x + 75 * y,
+    w = 29 * x - 47 * y - 131 * z;
+  function measure() {
+    const zero = Math.random() < p;
+    setV([0, 0, zero ? 1 : -1]);
+    setNote("Measured " + (zero ? "0" : "1") + " in the Z basis.");
   }
-
   return (
-    <div className="App">
-      <Sidebar navToggle={navToggle} setNavToggle={setNavToggle} />
-
-      <div className="theme">
-        <div className="light-dark-mode">
-          <div className="left-content">
-            <Brightness4Icon />
-          </div>
-          <div className="right-content">
-            <Switch
-              value=""
-              checked={checked}
-              inputProps={{ 'aria-label': '' }}
-              size="medium"
-              onClick={themeToggler}
-            />
-          </div>
-        </div>
+    <section id="lab" aria-label="Interactive Bloch sphere">
+      <div className="labtop mono">
+        <span>Single qubit</span>
+        <strong aria-live="polite">|{state}⟩</strong>
       </div>
-
-      <div className="ham-burger-menu">
-        <IconButton
-          onClick={() => setNavToggle(!navToggle)}
-          sx={{ color: 'var(--font-light-color)' }}
+      <svg
+        viewBox="-205 -165 410 330"
+        role="img"
+        aria-label={"Bloch vector for |" + state + "⟩"}
+      >
+        <defs>
+          <radialGradient id="glass" cx=".28" cy=".23" r=".83">
+            <stop stopColor="white" stopOpacity=".5" />
+            <stop offset="1" stopColor="#5185a6" stopOpacity=".22" />
+          </radialGradient>
+        </defs>
+        <g fill="none" stroke="currentColor" strokeWidth=".75">
+          <circle r="142" fill="url(#glass)" opacity=".8" />
+          <g opacity=".23">
+            {Array.from({ length: 18 }, (_, i) => {
+              const a = (i * Math.PI) / 18;
+              return (
+                <circle
+                  key={i}
+                  r="142"
+                  transform={
+                    "matrix(" +
+                    [Math.cos(a), 0.39 * Math.sin(a), 0, 0.92, 0, 0].join(" ") +
+                    ")"
+                  }
+                />
+              );
+            })}
+            {Array.from({ length: 17 }, (_, i) => {
+              const t = ((i + 1) * Math.PI) / 18;
+              return (
+                <ellipse
+                  key={i}
+                  cy={131 * Math.cos(t)}
+                  rx={142 * Math.sin(t)}
+                  ry={55 * Math.sin(t)}
+                />
+              );
+            })}
+          </g>
+          <ellipse rx="142" ry="55" />
+          <path
+            strokeDasharray="4 4"
+            d="M0 -153V153M-154 -37L154 37M-100 63L100 -63"
+          />
+        </g>
+        <g fill="currentColor" fontFamily="monospace" fontSize="13">
+          <text x="7" y="-149">
+            z
+          </text>
+          <text x="159" y="43">
+            x
+          </text>
+          <text x="104" y="-66">
+            y
+          </text>
+        </g>
+        <path d={"M0 0 L" + u + " " + w} stroke="var(--hot)" strokeWidth="3" />
+        <circle r="4" fill="currentColor" />
+        <circle cx={u} cy={w} r="14" fill="var(--hot)" opacity=".22" />
+        <circle cx={u} cy={w} r="7" fill="var(--hot)" />
+      </svg>
+      <div className="mono probs">
+        <span>P(0) {100 * p}%</span>
+        <span>P(1) {100 * (1 - p)}%</span>
+      </div>
+      <div className="controls">
+        {Object.keys(gates).map((k) => (
+          <button
+            key={k}
+            title={hints[k]}
+            onClick={() => {
+              setV(gates[k](v));
+              setNote(hints[k] + " applied.");
+            }}
+          >
+            {k}
+          </button>
+        ))}
+        <button onClick={measure}>Measure</button>
+        <button
+          onClick={() => {
+            setV([1, 0, 0]);
+            setNote("Reset to |+⟩.");
+          }}
         >
-          <MenuIcon />
-        </IconButton>
+          Reset
+        </button>
       </div>
-
-      <MainContentStyled>
-        <div className="lines">
-          <div className="line-1"></div>
-          <div className="line-2"></div>
-          <div className="line-3"></div>
-        </div>
-
-        <Switching>
-          <Route path="/" exact>
-            <HomePage />
-          </Route>
-          <Route path="/about" exact>
-            <AboutPage />
-          </Route>
-          <Route path="/resume" exact>
-            <ResumePage />
-          </Route>
-          <Route path="/portfolios" exact>
-            <PortfoliosPage />
-          </Route>
-          <Route path="/blogs" exact>
-            <BlogsPage />
-          </Route>
-          <Route path="/contact" exact>
-            <ContactPage />
-          </Route>
-        </Switching>
-
-      </MainContentStyled>
-    </div>
+      <small role="status">{note}</small>
+    </section>
   );
 }
 
-const MainContentStyled = styled.main`
-  position: relative;
-  margin-left: 16.3rem;
-  min-height: 100vh;
-  @media screen and (max-width:1200px){
-    margin-left: 0;
-  }
-  .lines{
-    position: absolute;
-    min-height: 100%;
-    width: 100%;
-    display: flex;
-    justify-content: space-evenly;
-    opacity: 0.4;
-    z-index: -1;
-    .line-1, .line-2, .line-3{
-      width: 1px;
-      min-height: 100vh;
-      background-color: var(--border-color);
+const work = [
+  [
+    "Accident prevention model",
+    "A Raspberry Pi project exploring how computer vision can warn a driver of danger.",
+    "Accident-Prevention-Model",
+  ],
+  [
+    "Checkout automation",
+    "An end-to-end Cypress test suite that checks cart changes, shipping details and checkout.",
+    "UI-Automation-Cypress-POM",
+  ],
+  [
+    "Souvenirs",
+    "A web app for sharing memories, with separate UI and API test suites.",
+    "souvenir-memoir",
+  ],
+];
+const archive = [
+  [
+    "Automation",
+    "UI Automation - Selenium Pytest",
+    "UI-Automation-Selenium-Pytest",
+  ],
+  ["Automation", "UI Automation - Selenium", "UI-Automation-Selenium"],
+  [
+    "Automation",
+    "UI Automation - Cucumber Framework",
+    "UI-Automation-Cypress-Advanced",
+  ],
+  [
+    "Automation",
+    "UI Automation - Selenium Python",
+    "UI-Automation-Selenium-Python",
+  ],
+  ["React", "Ice Breaking", "ice-breaking"],
+  ["MERN", "Restaurant Reviews", "restaurant-reviews"],
+  ["MERN", "Task Tracker", "Task-Tracker"],
+  ["Android Development", "Prayer Time Notification", "PrayerTimeNotification"],
+  ["Django", "Personal Portfolio", "personal_portfolio"],
+  ["IOT", "Weather Station", "Weather-Station"],
+  ["Automation", "API Automation testing", "souvenir-memoirs-api-testing"],
+  ["Automation", "E-commerce Automation", "e_commerce_automation"],
+  ["Automation", "Souvenirs UI Automation", "souvenir-memoir-ui-automation"],
+  ["Automation", "Task Tracker Automation", "Test-Tracker-Automation"],
+  [
+    "Automation",
+    "UI Automation - Robot Framework",
+    "UI-Automation-Robot-framework",
+  ],
+];
+function App() {
+  const [dark, toggle] = useState(() => {
+    try {
+      return localStorage.getItem("theme") === "dark";
+    } catch {
+      return false;
     }
-  }
-`;
-
+  });
+  const [open, menu] = useState(false);
+  useEffect(() => {
+    document.body.classList.toggle("dark", dark);
+    try {
+      localStorage.setItem("theme", dark ? "dark" : "light");
+    } catch {
+      /* Storage is optional. */
+    }
+  }, [dark]);
+  useEffect(() => {
+    const target =
+      window.location.hash.slice(1) ||
+      paths[window.location.pathname.split("/")[1]];
+    if (target) document.getElementById(target)?.scrollIntoView();
+  }, []);
+  return (
+    <>
+      <header id="top">
+        <a href="#top" className="brand" aria-label="Sultan Parvez home">
+          <i />
+          SP
+        </a>
+        <nav className={open ? "show" : ""}>
+          {sections.map((s) => (
+            <a key={s} onClick={() => menu(false)} href={"#" + s.toLowerCase()}>
+              {s}
+            </a>
+          ))}
+        </nav>
+        <button
+          className="theme"
+          aria-label="Toggle dark mode"
+          aria-pressed={dark}
+          onClick={() => toggle(!dark)}
+        >
+          {dark ? "☼" : "◐"}
+        </button>
+        <button
+          className="menu"
+          aria-expanded={open}
+          onClick={() => menu(!open)}
+        >
+          {open ? "Close" : "Menu"}
+        </button>
+      </header>
+      <main>
+        <div className="hero">
+          <div id="about">
+            <div className="mono location">Copenhagen, Denmark</div>
+            <h1>Sultan Parvez</h1>
+            <h2>
+              Quantum computing &amp;
+              <br />
+              software engineering
+            </h2>
+            <p>
+              I'm an MSc student in Quantum Information Science at the
+              University of Copenhagen. After four years in software quality
+              engineering, I'm exploring how to write and test programs that
+              combine classical and quantum computation.
+            </p>
+            <div className="actions">
+              <a className="primary" href="#research">
+                Explore my work ↓
+              </a>
+              <a href={cv}>View CV ↗︎</a>
+              <a href={github}>GitHub ↗︎</a>
+            </div>
+          </div>
+          <Qubit />
+        </div>
+        <section id="research" className="block">
+          <h2>Research</h2>
+          <div>
+            <article>
+              <div className="mono">
+                Upcoming project · University of Copenhagen
+              </div>
+              <h3>Hybrid quantum programming</h3>
+              <p>
+                How should a program decide what to do after measuring a qubit?
+                I plan to explore this question by building a small interpreter
+                in Haskell that connects measurement outcomes to classical
+                control flow.
+              </p>
+            </article>
+            <article>
+              <div className="mono">BSc thesis · BRAC University</div>
+              <h3>Reinforcement learning in finance</h3>
+              <p>
+                My team explored how a reinforcement learning agent could learn
+                trading decisions in a simulated stock market.
+              </p>
+            </article>
+          </div>
+        </section>
+        <section id="projects" className="block">
+          <h2>Projects</h2>
+          <div>
+            {work.map(([name, description, repo]) => (
+              <article key={repo}>
+                <h3>
+                  <a href={github + "/" + repo}>{name} ↗︎</a>
+                </h3>
+                <p>{description}</p>
+              </article>
+            ))}
+            <details>
+              <summary>More projects</summary>
+              {archive.map(([category, name, repo]) => (
+                <p key={repo}>
+                  <a href={github + "/" + repo}>{name} ↗︎</a> · {category}
+                </p>
+              ))}
+            </details>
+            <a href={github + "?tab=repositories"}>Browse all repositories ↗︎</a>
+          </div>
+        </section>
+        <section id="experience" className="block">
+          <h2>Experience</h2>
+          <div>
+            <article>
+              <div className="mono">
+                Sep 2025 – Present · University of Copenhagen
+              </div>
+              <h3>MSc in Quantum Information Science</h3>
+              <p>
+                Quantum algorithms, quantum information theory, functional
+                programming in Haskell and natural language processing.
+              </p>
+            </article>
+            <article>
+              <div className="mono">
+                Feb 2021 – Aug 2025 · Dynamic Solution Innovators
+              </div>
+              <h3>QA automation engineer and QA coach</h3>
+              <p>
+                I built UI and API tests, integrated them into CI/CD pipelines
+                and mentored colleagues in test design and automation. My tools
+                included Cypress, Selenium, Appium and Robot Framework.
+              </p>
+            </article>
+            <article>
+              <div className="mono">Jan 2016 – Oct 2020 · BRAC University</div>
+              <h3>BSc in Computer Science and Engineering</h3>
+            </article>
+            <a href={cv}>Full CV ↗︎</a>
+          </div>
+        </section>
+        <section id="writing" className="block">
+          <h2>Writing</h2>
+          <div>
+            <article>
+              <h3>
+                <a href="https://dev.to/sultanparvez/getting-started-with-cypress-4p05">
+                  Getting started with Cypress ↗︎
+                </a>
+              </h3>
+            </article>
+            <article>
+              <h3>
+                <a href="https://dev.to/sultanparvez/selector-strategies-3bce">
+                  Selector strategies ↗︎
+                </a>
+              </h3>
+            </article>
+          </div>
+        </section>
+      </main>
+      <footer id="contact" className="block">
+        <h2>Contact</h2>
+        <div>
+          <h3>
+            <a href="mailto:sultanparvez77.sp@gmail.com">
+              sultanparvez77.sp@gmail.com
+            </a>
+          </h3>
+          <div className="actions">
+            <a href={linkedin}>LinkedIn ↗︎</a>
+            <a href={github}>GitHub ↗︎</a>
+            <a href="#top">Back to top ↑</a>
+          </div>
+        </div>
+      </footer>
+    </>
+  );
+}
 export default App;
